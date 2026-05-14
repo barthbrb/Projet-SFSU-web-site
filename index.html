@@ -1,0 +1,512 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>InstaCheck | Rate your photo's Instagram potential</title>
+    <meta
+      name="description"
+      content="InstaCheck is a web app that rates your photos on a scale of 0-10 for Instagram potential, with justifications and improvement tips."
+    />
+    <link rel="stylesheet" href="styles.css" />
+  </head>
+  <body>
+    <div class="ambient ambient-one"></div>
+    <div class="ambient ambient-two"></div>
+    <div class="ambient ambient-three"></div>
+
+    <header class="site-header">
+      <a href="#top" class="brand" aria-label="Potential Lab home">
+        <span class="brand-mark"></span>
+        <span class="brand-text">Bart check<span>. Photo Rater</span></span>
+      </a>
+      <nav class="site-nav">
+        <a href="#upload" data-i18n="upload">Upload</a>
+        <a href="#results" data-i18n="results">Results</a>
+        <a href="#dashboard" data-i18n="dashboard">Dashboard</a>
+      </nav>
+      <div class="lang-switcher">
+        <button class="btn btn-secondary" id="langBtn" aria-label="Choose language">
+          <span id="langIcon">🌐</span>
+          <span id="langText">EN</span>
+        </button>
+      </div>
+    </header>
+
+    <main id="top">
+      <section class="section hero-section">
+        <div class="hero-copy reveal">
+          <span class="eyebrow" data-i18n="hero-eyebrow">Rate your photo's Instagram potential</span>
+          <h1 data-i18n="hero-title">Is your photo Insta-worthy?</h1>
+          <p class="hero-description" data-i18n="hero-description">
+            Upload a photo and get a score from 0 to 10 on how "instagrammable" it is, with justifications and tips to improve your shots for better social media engagement.
+          </p>
+          <div class="hero-actions">
+            <a href="#upload" class="btn btn-primary" data-i18n="upload-photo-btn">Upload your photo</a>
+            <a href="#dashboard" class="btn btn-secondary" data-i18n="see-progress-btn">See progress</a>
+          </div>
+          <p class="hero-note" data-i18n="hero-note">
+            Encouraging by design. The experience is focused on personal growth,
+            presentation, and practical improvement over time.
+          </p>
+        </div>
+
+        <div class="hero-panel panel reveal">
+          <div class="hero-panel-grid">
+            <article class="mini-stat">
+              <span data-i18n="visual-score-title">Visual score</span>
+              <strong data-i18n="visual-score-value">1 - 10</strong>
+              <p data-i18n="visual-score-desc">Clean, motivating feedback without harsh framing.</p>
+            </article>
+            <article class="mini-stat">
+              <span data-i18n="ai-coaching-title">AI coaching</span>
+              <strong data-i18n="ai-coaching-value">4 focus areas</strong>
+              <p data-i18n="ai-coaching-desc">Lighting, styling, posture, and confidence-oriented presentation tips.</p>
+            </article>
+            <article class="mini-stat">
+              <span data-i18n="progress-title">Progress</span>
+              <strong data-i18n="progress-value">Local dashboard</strong>
+              <p data-i18n="progress-desc">Track history and spot patterns in your strongest photos.</p>
+            </article>
+          </div>
+          <div class="hero-glow"></div>
+        </div>
+      </section>
+
+      <section class="section" id="upload">
+        <div class="section-heading reveal">
+          <span class="eyebrow" data-i18n="upload-step">Step 1</span>
+          <h2 data-i18n="upload-title">Upload a photo</h2>
+          <p data-i18n="upload-desc">
+            Drag and drop a portrait or tap to browse. Use a clear image with good face and
+            shoulder visibility. The score only unlocks after the AI confirms one clear face.
+          </p>
+        </div>
+
+        <div class="upload-layout">
+          <div class="panel upload-panel reveal">
+            <label class="dropzone" id="dropZone" for="photoInput">
+              <input id="photoInput" type="file" accept="image/*" />
+              <div class="dropzone-icon" aria-hidden="true">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round">
+                  <path d="M12 16V5" />
+                  <path d="M8 9l4-4 4 4" />
+                  <path d="M5 19h14" />
+                </svg>
+              </div>
+              <div class="dropzone-copy">
+                <strong data-i18n="drag-drop">Drag and drop an image</strong>
+                <span data-i18n="file-types">PNG, JPG, or WEBP</span>
+              </div>
+            </label>
+
+            <div class="upload-actions">
+              <button class="btn btn-primary" id="analyzeBtn" disabled data-i18n="analyze-btn">Analyze my photo</button>
+              <button class="btn btn-secondary" id="resetBtn" disabled data-i18n="reset-btn">Reset</button>
+            </div>
+
+            <div class="validation-card" id="validationCard" data-state="idle" aria-live="polite">
+              <div class="validation-badge">
+                <span class="validation-dot" id="validationDot" aria-hidden="true"></span>
+                <div class="validation-copy">
+                  <strong id="validationTitle" data-i18n="validation-title">Portrait gate ready</strong>
+                  <p id="validationMessage" data-i18n="validation-message">
+                    Upload a portrait to let the AI verify one clear human face before the score unlocks.
+                  </p>
+                </div>
+              </div>
+            </div>
+
+            <div class="input-note" data-i18n="input-note">
+              Portrait-only mode now uses an AI face detector before scoring. Non-portrait images stay blocked.
+            </div>
+          </div>
+
+          <div class="panel preview-panel reveal">
+            <div class="panel-topline">
+              <span data-i18n="instant-preview">Instant preview</span>
+              <span id="fileMeta" data-i18n="no-image-selected">No image selected</span>
+            </div>
+            <div class="preview-frame" id="previewFrame">
+              <div class="preview-empty" id="emptyPreview">
+                <p data-i18n="preview-placeholder">Your uploaded photo will appear here.</p>
+              </div>
+              <img id="previewImage" alt="Uploaded preview" />
+              <div class="face-overlay hidden" id="faceOverlay" aria-hidden="true">
+                <div class="face-overlay-box" id="faceBox"></div>
+                <div class="face-overlay-label" id="faceLabel" data-i18n="portrait-detected">Portrait detected</div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <section class="section hidden" id="results">
+        <div class="section-heading reveal">
+          <span class="eyebrow" data-i18n="results-step">Step 2</span>
+          <h2 data-i18n="results-title">Your feedback snapshot</h2>
+          <p data-i18n="results-desc">
+            A clean summary of your latest analysis, with coaching that stays constructive and
+            useful.
+          </p>
+        </div>
+
+        <div class="results-nav">
+          <button class="results-tab active" data-tab="score" data-i18n="tab-score">Score</button>
+          <button class="results-tab" data-tab="justification" data-i18n="tab-justification">Justification</button>
+          <button class="results-tab" data-tab="tips" data-i18n="tab-tips">Tips</button>
+        </div>
+
+        <div class="results-content">
+          <div class="results-page active" id="scorePage">
+            <div class="results-layout">
+              <div class="panel score-panel reveal">
+                <div class="panel-topline">
+                  <span data-i18n="ai-result">AI result</span>
+                  <span data-i18n="latest-upload">Latest upload</span>
+                </div>
+
+                <div class="score-ring" id="scoreRing" style="--score: 0">
+                  <div class="score-ring-inner">
+                    <strong id="scoreValue">0.0</strong>
+                    <span data-i18n="score-out-of">/ 10</span>
+                  </div>
+                </div>
+
+                <p class="score-title" data-i18n="instagrammability-score">Instagrammability score</p>
+                <p class="score-summary" id="scoreSummary" data-i18n="upload-for-score">
+                  Upload a photo to generate your first feedback snapshot.
+                </p>
+
+                <div class="score-bar-shell" aria-hidden="true">
+                  <div class="score-bar-fill" id="scoreBar"></div>
+                </div>
+              </div>
+
+              <div class="panel feedback-panel reveal">
+                <div class="panel-topline">
+                  <span data-i18n="ai-feedback">AI feedback</span>
+                  <span data-i18n="four-focus-areas">4 focus areas</span>
+                </div>
+
+                <div class="feedback-grid">
+                  <article class="feedback-card">
+                    <span class="feedback-kicker" data-i18n="lighting">Lighting</span>
+                    <strong id="lightingLabel" data-i18n="lighting-waiting">Waiting</strong>
+                    <p id="lightingText" data-i18n="lighting-desc">Balanced lighting feedback will appear here.</p>
+                  </article>
+                  <article class="feedback-card">
+                    <span class="feedback-kicker" data-i18n="style-read">Style read</span>
+                    <strong id="styleLabel" data-i18n="style-waiting">Waiting</strong>
+                    <p id="styleText" data-i18n="style-desc">Styling and photo polish guidance will appear here.</p>
+                  </article>
+                  <article class="feedback-card">
+                    <span class="feedback-kicker" data-i18n="posture-coaching">Posture coaching</span>
+                    <strong id="postureLabel" data-i18n="posture-waiting">Waiting</strong>
+                    <p id="postureText" data-i18n="posture-desc">Body-language tips for the next photo will appear here.</p>
+                  </article>
+                  <article class="feedback-card">
+                    <span class="feedback-kicker" data-i18n="confidence-coaching">Confidence coaching</span>
+                    <strong id="confidenceLabel" data-i18n="confidence-waiting">Waiting</strong>
+                    <p id="confidenceText" data-i18n="confidence-desc">Presence-oriented coaching will appear here.</p>
+                  </article>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <div class="results-page" id="justificationPage">
+            <div class="panel justification-panel reveal">
+              <div class="panel-topline">
+                <span data-i18n="score-justification">Score justification</span>
+                <span data-i18n="why-this-score">Why this score?</span>
+              </div>
+              <div class="justification-content" id="justificationContent" data-i18n="justifications-placeholder">
+                <p>Justifications will appear here after analysis.</p>
+              </div>
+            </div>
+          </div>
+
+          <div class="results-page" id="tipsPage">
+            <div class="panel tips-panel reveal">
+              <div class="panel-topline">
+                <span data-i18n="improvement-tips">Improvement tips</span>
+                <span data-i18n="actionable-next-steps">Actionable next steps</span>
+              </div>
+              <div class="tips-grid" id="tipsGrid"></div>
+              <div class="apply-advice-section">
+                <button class="btn btn-primary" id="applyAdviceBtn" data-i18n="apply-advice">Apply advice</button>
+                <div class="edited-image-container hidden" id="editedImageContainer">
+                  <img id="editedImage" alt="Edited photo" />
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <section class="section" id="dashboard">
+        <div class="section-heading reveal">
+          <span class="eyebrow" data-i18n="dashboard-eyebrow">Optional dashboard</span>
+          <h2 data-i18n="dashboard-title">Track progress over time</h2>
+          <p data-i18n="dashboard-desc">
+            Every analysis is saved in local storage inside this browser, so users can track
+            progress without creating an account.
+          </p>
+        </div>
+
+        <div class="dashboard-layout">
+          <div class="panel stats-panel reveal">
+            <div class="stats-grid">
+              <article class="stat-card">
+                <span data-i18n="average-score">Average score</span>
+                <strong id="avgScore">0.0</strong>
+              </article>
+              <article class="stat-card">
+                <span data-i18n="best-score">Best score</span>
+                <strong id="bestScore">0.0</strong>
+              </article>
+              <article class="stat-card">
+                <span data-i18n="sessions">Sessions</span>
+                <strong id="sessionCount">0</strong>
+              </article>
+            </div>
+
+            <button class="btn btn-tertiary" id="clearHistoryBtn" data-i18n="clear-history">Clear history</button>
+          </div>
+
+          <div class="panel chart-panel reveal">
+            <div class="panel-topline">
+              <span data-i18n="score-trend">Score trend</span>
+              <span data-i18n="local-history">Local history</span>
+            </div>
+            <div class="chart-shell">
+              <svg id="progressChart" viewBox="0 0 640 260" preserveAspectRatio="none"></svg>
+              <div class="chart-empty" id="chartEmpty" data-i18n="chart-placeholder">Your chart appears after the first analysis.</div>
+            </div>
+          </div>
+        </div>
+
+        <div class="panel history-panel reveal">
+          <div class="panel-topline">
+            <span data-i18n="recent-sessions">Recent sessions</span>
+            <span data-i18n="newest-first">Newest first</span>
+          </div>
+          <div class="history-list" id="historyList"></div>
+        </div>
+      </section>
+    </main>
+
+    <footer class="site-footer">
+      <p data-i18n="footer-text">
+        Potential Lab demo. Built with a presentation-focused analyzer and a calm,
+        constructive interface.
+      </p>
+    </footer>
+
+    <div class="loading-overlay hidden" id="loadingOverlay" aria-hidden="true">
+      <div class="loading-card">
+        <span class="loading-pulse"></span>
+        <h3 id="loadingTitle" data-i18n="loading-title">Analyzing your photo</h3>
+        <p id="loadingText" data-i18n="loading-text">Analyzing photo for Instagram potential...</p>
+      </div>
+    </div>
+
+    <script src="app.js"></script>
+      <script>
+        // Comprehensive i18n dictionary
+        const translations = {
+          en: {
+            upload: "Upload",
+            results: "Results",
+            dashboard: "Dashboard",
+            "hero-eyebrow": "Rate your photo's Instagram potential",
+            "hero-title": "Is your photo Insta-worthy?",
+            "hero-description": "Upload a photo and get a score from 0 to 10 on how \"instagrammable\" it is, with justifications and tips to improve your shots for better social media engagement.",
+            "upload-photo-btn": "Upload your photo",
+            "see-progress-btn": "See progress",
+            "hero-note": "Encouraging by design. The experience is focused on personal growth, presentation, and practical improvement over time.",
+            "visual-score-title": "Visual score",
+            "visual-score-value": "1 - 10",
+            "visual-score-desc": "Clean, motivating feedback without harsh framing.",
+            "ai-coaching-title": "AI coaching",
+            "ai-coaching-value": "4 focus areas",
+            "ai-coaching-desc": "Lighting, styling, posture, and confidence-oriented presentation tips.",
+            "progress-title": "Progress",
+            "progress-value": "Local dashboard",
+            "progress-desc": "Track history and spot patterns in your strongest photos.",
+            "upload-step": "Step 1",
+            "upload-title": "Upload a photo",
+            "upload-desc": "Drag and drop a portrait or tap to browse. Use a clear image with good face and shoulder visibility. The score only unlocks after the AI confirms one clear face.",
+            "drag-drop": "Drag and drop an image",
+            "file-types": "PNG, JPG, or WEBP",
+            "analyze-btn": "Analyze my photo",
+            "reset-btn": "Reset",
+            "validation-title": "Portrait gate ready",
+            "validation-message": "Upload a portrait to let the AI verify one clear human face before the score unlocks.",
+            "input-note": "Portrait-only mode now uses an AI face detector before scoring. Non-portrait images stay blocked.",
+            "instant-preview": "Instant preview",
+            "no-image-selected": "No image selected",
+            "preview-placeholder": "Your uploaded photo will appear here.",
+            "portrait-detected": "Portrait detected",
+            "results-step": "Step 2",
+            "results-title": "Your feedback snapshot",
+            "results-desc": "A clean summary of your latest analysis, with coaching that stays constructive and useful.",
+            "tab-score": "Score",
+            "tab-justification": "Justification",
+            "tab-tips": "Tips",
+            "ai-result": "AI result",
+            "latest-upload": "Latest upload",
+            "score-out-of": "/ 10",
+            "instagrammability-score": "Instagrammability score",
+            "upload-for-score": "Upload a photo to generate your first feedback snapshot.",
+            "ai-feedback": "AI feedback",
+            "four-focus-areas": "4 focus areas",
+            "lighting": "Lighting",
+            "lighting-waiting": "Waiting",
+            "lighting-desc": "Balanced lighting feedback will appear here.",
+            "style-read": "Style read",
+            "style-waiting": "Waiting",
+            "style-desc": "Styling and photo polish guidance will appear here.",
+            "posture-coaching": "Posture coaching",
+            "posture-waiting": "Waiting",
+            "posture-desc": "Body-language tips for the next photo will appear here.",
+            "confidence-coaching": "Confidence coaching",
+            "confidence-waiting": "Waiting",
+            "confidence-desc": "Presence-oriented coaching will appear here.",
+            "score-justification": "Score justification",
+            "why-this-score": "Why this score?",
+            "justifications-placeholder": "Justifications will appear here after analysis.",
+            "improvement-tips": "Improvement tips",
+            "actionable-next-steps": "Actionable next steps",
+            "apply-advice": "Apply advice",
+            "dashboard-eyebrow": "Optional dashboard",
+            "dashboard-title": "Track progress over time",
+            "dashboard-desc": "Every analysis is saved in local storage inside this browser, so users can track progress without creating an account.",
+            "average-score": "Average score",
+            "best-score": "Best score",
+            "sessions": "Sessions",
+            "clear-history": "Clear history",
+            "score-trend": "Score trend",
+            "local-history": "Local history",
+            "chart-placeholder": "Your chart appears after the first analysis.",
+            "recent-sessions": "Recent sessions",
+            "newest-first": "Newest first",
+            "footer-text": "Potential Lab demo. Built with a presentation-focused analyzer and a calm, constructive interface.",
+            "loading-title": "Analyzing your photo",
+            "loading-text": "Analyzing photo for Instagram potential...",
+            "no-image-selected": "No image selected",
+          },
+          fr: {
+            upload: "Téléverser",
+            results: "Résultats",
+            dashboard: "Tableau de bord",
+            "hero-eyebrow": "Évaluez le potentiel Instagram de votre photo",
+            "hero-title": "Votre photo est-elle digne d'Instagram ?",
+            "hero-description": "Téléversez une photo et obtenez un score de 0 à 10 sur son potentiel \"instagrammable\", avec des justifications et des conseils pour améliorer vos clichés pour un meilleur engagement sur les réseaux sociaux.",
+            "upload-photo-btn": "Téléverser votre photo",
+            "see-progress-btn": "Voir les progrès",
+            "hero-note": "Encourageant par conception. L'expérience se concentre sur la croissance personnelle, la présentation et l'amélioration pratique au fil du temps.",
+            "visual-score-title": "Score visuel",
+            "visual-score-value": "1 - 10",
+            "visual-score-desc": "Retour propre et motivant sans jugement sévère.",
+            "ai-coaching-title": "Coaching IA",
+            "ai-coaching-value": "4 domaines de focus",
+            "ai-coaching-desc": "Conseils sur l'éclairage, le style, la posture et la présentation axée sur la confiance.",
+            "progress-title": "Progrès",
+            "progress-value": "Tableau de bord local",
+            "progress-desc": "Suivez l'historique et repérez les tendances dans vos meilleures photos.",
+            "upload-step": "Étape 1",
+            "upload-title": "Téléverser une photo",
+            "upload-desc": "Glissez-déposez un portrait ou appuyez pour parcourir. Utilisez une image claire avec un bon visage et visibilité des épaules. Le score ne se débloque qu'après confirmation par l'IA d'un visage humain clair.",
+            "drag-drop": "Glissez-déposez une image",
+            "file-types": "PNG, JPG ou WEBP",
+            "analyze-btn": "Analyser ma photo",
+            "reset-btn": "Réinitialiser",
+            "validation-title": "Portail portrait prêt",
+            "validation-message": "Téléversez un portrait pour laisser l'IA vérifier un visage humain clair avant que le score ne se débloque.",
+            "input-note": "Le mode portrait uniquement utilise désormais un détecteur de visage IA avant la notation. Les images non-portrait restent bloquées.",
+            "instant-preview": "Aperçu instantané",
+            "no-image-selected": "Aucune image sélectionnée",
+            "preview-placeholder": "Votre photo téléversée apparaîtra ici.",
+            "portrait-detected": "Portrait détecté",
+            "results-step": "Étape 2",
+            "results-title": "Votre instantané de retour",
+            "results-desc": "Un résumé propre de votre dernière analyse, avec un coaching qui reste constructif et utile.",
+            "tab-score": "Score",
+            "tab-justification": "Justification",
+            "tab-tips": "Conseils",
+            "ai-result": "Résultat IA",
+            "latest-upload": "Dernier téléversement",
+            "score-out-of": "/ 10",
+            "instagrammability-score": "Score d'instagrammabilité",
+            "upload-for-score": "Téléversez une photo pour générer votre premier instantané de retour.",
+            "ai-feedback": "Retour IA",
+            "four-focus-areas": "4 domaines de focus",
+            "lighting": "Éclairage",
+            "lighting-waiting": "En attente",
+            "lighting-desc": "Le retour sur l'éclairage équilibré apparaîtra ici.",
+            "style-read": "Lecture de style",
+            "style-waiting": "En attente",
+            "style-desc": "Les conseils de style et de polissage photo apparaîtront ici.",
+            "posture-coaching": "Coaching posture",
+            "posture-waiting": "En attente",
+            "posture-desc": "Les conseils de langage corporel pour la prochaine photo apparaîtront ici.",
+            "confidence-coaching": "Coaching confiance",
+            "confidence-waiting": "En attente",
+            "confidence-desc": "Le coaching orienté présence apparaîtra ici.",
+            "score-justification": "Justification du score",
+            "why-this-score": "Pourquoi ce score ?",
+            "justifications-placeholder": "Les justifications apparaîtront ici après analyse.",
+            "improvement-tips": "Conseils d'amélioration",
+            "actionable-next-steps": "Prochaines étapes actionnables",
+            "apply-advice": "Appliquer les conseils",
+            "dashboard-eyebrow": "Tableau de bord optionnel",
+            "dashboard-title": "Suivre les progrès au fil du temps",
+            "dashboard-desc": "Chaque analyse est sauvegardée dans le stockage local de ce navigateur, permettant aux utilisateurs de suivre les progrès sans créer de compte.",
+            "average-score": "Score moyen",
+            "best-score": "Meilleur score",
+            "sessions": "Sessions",
+            "clear-history": "Effacer l'historique",
+            "score-trend": "Tendance des scores",
+            "local-history": "Historique local",
+            "chart-placeholder": "Votre graphique apparaît après la première analyse.",
+            "recent-sessions": "Sessions récentes",
+            "newest-first": "Plus récent d'abord",
+            "footer-text": "Démo Potential Lab. Construit avec un analyseur axé sur la présentation et une interface calme et constructive.",
+            "loading-title": "Analyse de votre photo",
+            "loading-text": "Analyse de la photo pour le potentiel Instagram...",
+            "no-image-selected": "Aucune image sélectionnée",
+          }
+        };
+
+        function setLanguage(lang) {
+          document.querySelectorAll('[data-i18n]').forEach(el => {
+            const key = el.getAttribute('data-i18n');
+            if (translations[lang] && translations[lang][key]) {
+              el.textContent = translations[lang][key];
+            }
+          });
+          // Update button text
+          const langText = document.getElementById('langText');
+          langText.textContent = lang.toUpperCase();
+          localStorage.setItem('lang', lang);
+          // Re-render results if any
+          if (window.reRenderResults) {
+            window.reRenderResults();
+          }
+        }
+
+        // Language toggle button
+        document.getElementById('langBtn').addEventListener('click', function() {
+          const currentLang = localStorage.getItem('lang') || 'en';
+          const newLang = currentLang === 'en' ? 'fr' : 'en';
+          setLanguage(newLang);
+        });
+
+        // On load, set language from localStorage or default
+        const savedLang = localStorage.getItem('lang') || 'en';
+        setLanguage(savedLang);
+      </script>
+  </body>
+</html>
