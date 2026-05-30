@@ -1,4 +1,4 @@
-# Potential Lab
+cd# Potential Lab
 
 A modern dark-mode web app for personal development through visual feedback.
 
@@ -43,15 +43,24 @@ So the first load needs an internet connection.
 
 ## Important note about the analyzer
 
-This project now includes **real AI analysis** using OpenAI's ChatGPT with vision capabilities for portrait quality scoring and personalized attractiveness advice.
+This project now includes **real AI analysis** using OpenAI's vision capabilities for photo quality scoring and personalized improvement advice.
 
 To use it:
 
 1. Get an OpenAI API key from https://platform.openai.com/api-keys
-2. Replace `YOUR_OPENAI_API_KEY_HERE` in `app.js` with your actual API key
-3. Note: For production, move API calls to a backend server to keep the key secure
+2. Copy `.env.example` to `.env`
+3. Put your real key in `.env`:
 
-The AI analyzes the face and provides a score from 1-10 based on overall quality and presentation. It also provides a detailed justification for the score and 4-5 personalized tips on improving appearance in photos.
+```bash
+OPENAI_API_KEY=your_real_key_here
+```
+
+4. Serve the project with a local web server. The browser reads `.env` locally.
+5. Do not commit `.env`. It is ignored by `.gitignore`.
+
+Important: for a public production site, move API calls to a backend server. Any key used directly in browser code can still be exposed to users.
+
+The AI analyzes the photo and provides a score from 1-10 based on quality and presentation. It also provides a detailed justification for the score and personalized improvement tips.
 
 ## Swap in a different backend (optional)
 

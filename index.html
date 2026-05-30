@@ -24,14 +24,126 @@
         <a href="#upload" data-i18n="upload">Upload</a>
         <a href="#results" data-i18n="results">Results</a>
         <a href="#dashboard" data-i18n="dashboard">Dashboard</a>
+        <a href="#profileSection" class="hidden" id="profileNav" data-i18n="profile">Profile</a>
+        <a href="#adminAccountsSection" class="hidden" id="adminAccountsNav" data-i18n="admin-accounts-tab">Accounts</a>
       </nav>
-      <div class="lang-switcher">
+      <div class="header-controls">
         <button class="btn btn-secondary" id="langBtn" aria-label="Choose language">
           <span id="langIcon">🌐</span>
           <span id="langText">EN</span>
         </button>
+        <button class="profile-btn" id="profileBtn" type="button" aria-label="Account">
+          <span id="profileInitials">?</span>
+        </button>
       </div>
     </header>
+
+    <div class="modal hidden" id="authModal">
+      <div class="modal-content auth-modal-content">
+        <div class="modal-header">
+          <h3 id="authModalTitle" data-i18n="account-title">Account</h3>
+          <button class="modal-close" id="authClose" aria-label="Close">&times;</button>
+        </div>
+        <div class="modal-body">
+          <div class="auth-tabs" id="authTabs">
+            <button class="auth-tab active" id="authLoginTab" type="button" data-auth-mode="login" data-i18n="login">Login</button>
+            <button class="auth-tab" id="authSignupTab" type="button" data-auth-mode="signup" data-i18n="signup">Sign up</button>
+          </div>
+
+          <div class="auth-panel" id="authLoggedInPanel">
+            <p class="account-status" id="accountStatus"></p>
+            <button class="btn btn-secondary" id="accountLogoutBtn" type="button" data-i18n="logout">Logout</button>
+          </div>
+
+          <div class="auth-panel active" id="authLoginPanel">
+            <div class="form-group">
+              <label for="loginIdentifier" data-i18n="identifier">Identifier</label>
+              <input type="text" id="loginIdentifier" placeholder="Enter identifier" />
+            </div>
+            <div class="form-group">
+              <label for="loginPassword" data-i18n="password">Password</label>
+              <input type="password" id="loginPassword" placeholder="Enter password" />
+            </div>
+          </div>
+
+          <div class="auth-panel" id="authSignupPanel">
+            <div class="form-grid">
+              <div class="form-group">
+                <label for="signupFirstName" data-i18n="first-name">First name</label>
+                <input type="text" id="signupFirstName" placeholder="First name" />
+              </div>
+              <div class="form-group">
+                <label for="signupLastName" data-i18n="last-name">Last name</label>
+                <input type="text" id="signupLastName" placeholder="Last name" />
+              </div>
+            </div>
+            <div class="form-group">
+              <label for="signupIdentifier" data-i18n="identifier">Identifier</label>
+              <input type="text" id="signupIdentifier" placeholder="Choose identifier" />
+            </div>
+            <div class="form-group">
+              <label for="signupPassword" data-i18n="password">Password</label>
+              <input type="password" id="signupPassword" placeholder="Choose password" />
+            </div>
+          </div>
+
+          <div id="authError" class="error-message"></div>
+        </div>
+        <div class="modal-footer" id="authFooter">
+          <button class="btn btn-secondary" id="authCancel" type="button" data-i18n="cancel">Cancel</button>
+          <button class="btn btn-primary" id="authSubmit" type="button" data-i18n="login">Login</button>
+        </div>
+      </div>
+    </div>
+
+    <div class="modal hidden" id="buttonEditModal">
+      <div class="modal-content">
+        <div class="modal-header">
+          <h3 data-i18n="edit-button">Edit button</h3>
+          <button class="modal-close" id="buttonEditClose" aria-label="Close">&times;</button>
+        </div>
+        <div class="modal-body">
+          <div class="form-group">
+            <label for="buttonEditName" data-i18n="button-name">Button name</label>
+            <input type="text" id="buttonEditName" placeholder="Enter button name" />
+          </div>
+          <div class="form-group">
+            <label for="buttonEditColor" data-i18n="button-color">Button color</label>
+            <input type="color" id="buttonEditColor" />
+          </div>
+          <div class="form-group">
+            <label for="buttonEditLocation" data-i18n="button-location">Move to</label>
+            <select id="buttonEditLocation">
+              <option value="site-nav" data-i18n="location-site-nav">Header nav</option>
+              <option value="header-controls" data-i18n="location-header-controls">Header controls</option>
+              <option value="hero-actions" data-i18n="location-hero-actions">Hero actions</option>
+              <option value="upload-actions" data-i18n="location-upload-actions">Upload actions</option>
+              <option value="results-nav" data-i18n="location-results-nav">Results tabs</option>
+              <option value="dashboard" data-i18n="location-dashboard">Dashboard</option>
+            </select>
+          </div>
+          <div class="form-group">
+            <label data-i18n="button-visibility">Visibility</label>
+            <div class="checkbox-group">
+              <input type="checkbox" id="buttonEditVisible" checked />
+              <label for="buttonEditVisible" data-i18n="button-visible">Show button</label>
+            </div>
+          </div>
+        </div>
+        <div class="modal-footer">
+          <button class="btn btn-secondary" id="buttonEditCancel" data-i18n="cancel">Cancel</button>
+          <button class="btn btn-primary" id="buttonEditSave" data-i18n="save">Save</button>
+        </div>
+      </div>
+    </div>
+
+    <div class="admin-bar hidden" id="adminBar">
+      <span data-i18n="admin-mode-active">Admin mode active</span>
+      <div class="admin-actions">
+        <button class="btn btn-tertiary" id="adminResetBtn" data-i18n="reset-to-default">Reset to default</button>
+        <button class="btn btn-tertiary" id="adminLogoutBtn" data-i18n="logout">Logout</button>
+      </div>
+    </div>
 
     <main id="top">
       <section class="section hero-section">
@@ -101,6 +213,13 @@
             </label>
 
             <div class="upload-actions">
+              <select id="analysisModeSelect" class="analysis-mode-select" aria-label="Analysis mode">
+                <option value="instagram" data-i18n="mode-instagram">Instagram portrait</option>
+                <option value="linkedin" data-i18n="mode-linkedin">LinkedIn pro</option>
+                <option value="dating" data-i18n="mode-dating">Dating photo</option>
+                <option value="artistic" data-i18n="mode-artistic">Artistic photo</option>
+                <option value="product" data-i18n="mode-product">Product photo</option>
+              </select>
               <button class="btn btn-primary" id="analyzeBtn" disabled data-i18n="analyze-btn">Analyze my photo</button>
               <button class="btn btn-secondary" id="resetBtn" disabled data-i18n="reset-btn">Reset</button>
             </div>
@@ -153,7 +272,7 @@
 
         <div class="results-nav">
           <button class="results-tab active" data-tab="score" data-i18n="tab-score">Score</button>
-          <button class="results-tab" data-tab="justification" data-i18n="tab-justification">Justification</button>
+
           <button class="results-tab" data-tab="tips" data-i18n="tab-tips">Tips</button>
         </div>
 
@@ -215,18 +334,6 @@
             </div>
           </div>
 
-          <div class="results-page" id="justificationPage">
-            <div class="panel justification-panel reveal">
-              <div class="panel-topline">
-                <span data-i18n="score-justification">Score justification</span>
-                <span data-i18n="why-this-score">Why this score?</span>
-              </div>
-              <div class="justification-content" id="justificationContent" data-i18n="justifications-placeholder">
-                <p>Justifications will appear here after analysis.</p>
-              </div>
-            </div>
-          </div>
-
           <div class="results-page" id="tipsPage">
             <div class="panel tips-panel reveal">
               <div class="panel-topline">
@@ -236,8 +343,17 @@
               <div class="tips-grid" id="tipsGrid"></div>
               <div class="apply-advice-section">
                 <button class="btn btn-primary" id="applyAdviceBtn" data-i18n="apply-advice">Apply advice</button>
+                <button class="btn btn-secondary hidden" id="openChatBtn" type="button" data-i18n="open-chatbox">Ask Nikki</button>
+                <button class="btn btn-secondary" id="exportPdfBtn" type="button" data-i18n="export-pdf">Export PDF</button>
+                <a class="btn btn-tertiary hidden" id="downloadEditedBtn" download data-i18n="download-edited-photo">Download improved photo</a>
                 <div class="edited-image-container hidden" id="editedImageContainer">
-                  <img id="editedImage" alt="Edited photo" />
+                  <div class="before-after" id="beforeAfter">
+                    <img class="before-after-image" id="beforeImage" alt="Original photo" />
+                    <div class="before-after-overlay" id="beforeAfterOverlay">
+                      <img class="before-after-image" id="editedImage" alt="Edited photo" />
+                    </div>
+                    <input class="before-after-slider" id="beforeAfterSlider" type="range" min="0" max="100" value="50" aria-label="Before after comparison" />
+                  </div>
                 </div>
               </div>
             </div>
@@ -292,7 +408,153 @@
             <span data-i18n="recent-sessions">Recent sessions</span>
             <span data-i18n="newest-first">Newest first</span>
           </div>
+          <div class="history-toolbar">
+            <button class="btn btn-tertiary active" id="historyAllBtn" type="button" data-history-filter="all" data-i18n="all-sessions">All</button>
+            <button class="btn btn-tertiary" id="historyFavoritesBtn" type="button" data-history-filter="favorites" data-i18n="favorites">Favorites</button>
+          </div>
           <div class="history-list" id="historyList"></div>
+        </div>
+      </section>
+
+      <section class="section hidden" id="profileSection">
+        <div class="section-heading reveal">
+          <span class="eyebrow" data-i18n="profile-eyebrow">Account</span>
+          <h2 data-i18n="profile-title">Your profile</h2>
+          <p data-i18n="profile-desc">Review your account details and update your password.</p>
+        </div>
+        <div class="panel profile-panel reveal">
+          <dl class="admin-detail-grid" id="profileDetails"></dl>
+          <div class="profile-password-form">
+            <div class="form-group">
+              <label for="profileNewPassword" data-i18n="new-password">New password</label>
+              <input type="password" id="profileNewPassword" placeholder="New password" />
+            </div>
+            <button class="btn btn-secondary" id="profilePasswordBtn" type="button" data-i18n="change-password">Change password</button>
+            <p class="account-status" id="profileMessage"></p>
+          </div>
+        </div>
+      </section>
+
+      <section class="section hidden" id="sessionDetailSection">
+        <div class="section-heading reveal">
+          <span class="eyebrow" id="sessionDetailMode">Session</span>
+          <h2 data-i18n="session-detail-title">Analysis details</h2>
+          <p data-i18n="session-detail-desc">Review the full saved session with photo, score, advice, notes, and export actions.</p>
+        </div>
+        <div class="session-detail-layout">
+          <div class="panel session-detail-media">
+            <img id="sessionDetailImage" alt="Session photo" />
+          </div>
+          <div class="panel session-detail-info">
+            <div class="panel-topline">
+              <span id="sessionDetailDate">-</span>
+              <button class="history-favorite" id="sessionDetailFavorite" type="button" aria-label="Favorite">★</button>
+            </div>
+            <div class="session-detail-score" id="sessionDetailScore">0.0</div>
+            <h3 id="sessionDetailFocus">-</h3>
+            <p id="sessionDetailSummary">-</p>
+            <textarea class="history-note" id="sessionDetailNote" placeholder="Add a personal note"></textarea>
+            <div class="session-detail-actions">
+              <button class="btn btn-secondary" id="sessionDetailSaveNote" type="button" data-i18n="save-note">Save note</button>
+              <button class="btn btn-secondary" id="sessionDetailExport" type="button" data-i18n="export-pdf">Export PDF</button>
+              <button class="btn btn-secondary" id="sessionDetailRestore" type="button" data-i18n="restore-session">Open session</button>
+              <button class="btn btn-primary" id="sessionDetailBack" type="button" data-i18n="back-dashboard">Back to dashboard</button>
+            </div>
+          </div>
+        </div>
+        <div class="panel session-detail-results">
+          <div class="panel-topline">
+            <span data-i18n="session-detail-advice">Saved advice</span>
+            <span id="sessionDetailFile">-</span>
+          </div>
+          <div class="tips-grid" id="sessionDetailTips"></div>
+        </div>
+      </section>
+
+      <section class="section hidden" id="chatboxSection">
+        <div class="section-heading reveal">
+          <span class="eyebrow">Nikki</span>
+          <h2 data-i18n="chatbox-title">Chatbox</h2>
+          <p data-i18n="chatbox-desc">Ask Nikki what she thinks about the analyzed photo and how to improve it.</p>
+        </div>
+        <div class="chatbox-layout">
+          <div class="panel chatbox-photo-panel">
+            <img id="chatPhoto" alt="Analyzed photo" />
+            <div>
+              <strong id="chatPhotoScore">0.0 / 10</strong>
+              <p id="chatPhotoSummary">-</p>
+            </div>
+          </div>
+          <div class="panel chatbox-panel">
+            <div class="chat-messages" id="chatMessages" aria-live="polite"></div>
+            <div class="chat-input-row">
+              <input type="text" id="chatInput" placeholder="Ask Nikki about this photo" data-i18n-placeholder="chat-placeholder" />
+              <button class="btn btn-primary" id="chatSendBtn" type="button" data-i18n="send">Send</button>
+            </div>
+            <button class="btn btn-tertiary" id="chatBackBtn" type="button" data-i18n="back-results">Back to results</button>
+          </div>
+        </div>
+      </section>
+
+      <section class="section admin-accounts-section hidden" id="adminAccountsSection">
+        <div class="section-heading reveal">
+          <span class="eyebrow">Admin</span>
+          <h2 data-i18n="admin-accounts-title">Created accounts</h2>
+          <p data-i18n="admin-accounts-desc">Review locally saved accounts, their information, and their analyses.</p>
+        </div>
+
+        <div class="admin-summary-grid">
+          <article class="stat-card">
+            <span data-i18n="admin-total-accounts">Total accounts</span>
+            <strong id="adminTotalAccounts">0</strong>
+          </article>
+          <article class="stat-card">
+            <span data-i18n="admin-total-analyses">Total analyses</span>
+            <strong id="adminTotalAnalyses">0</strong>
+          </article>
+          <article class="stat-card">
+            <span data-i18n="admin-active-accounts">Recently active</span>
+            <strong id="adminActiveAccounts">0</strong>
+          </article>
+          <article class="stat-card">
+            <span data-i18n="admin-global-best">Best score</span>
+            <strong id="adminGlobalBest">0.0</strong>
+          </article>
+        </div>
+
+        <div class="admin-accounts-layout">
+          <div class="panel admin-account-list-panel">
+            <div class="panel-topline">
+              <span data-i18n="admin-accounts-list">Accounts</span>
+              <span id="adminAccountCount">0</span>
+            </div>
+            <div class="admin-filters">
+              <input type="search" id="adminAccountSearch" placeholder="Search account" data-i18n-placeholder="search-account" />
+              <select id="adminAccountSort">
+                <option value="created-desc" data-i18n="sort-created-desc">Newest accounts</option>
+                <option value="login-desc" data-i18n="sort-login-desc">Last login</option>
+                <option value="analyses-desc" data-i18n="sort-analyses-desc">Most analyses</option>
+                <option value="best-desc" data-i18n="sort-best-desc">Best score</option>
+              </select>
+            </div>
+            <div class="admin-account-list" id="adminAccountList"></div>
+          </div>
+
+          <div class="panel admin-account-detail-panel">
+            <div class="panel-topline">
+              <span data-i18n="admin-account-info">Information</span>
+              <span id="adminSelectedAccountLabel">No account</span>
+            </div>
+            <div class="admin-account-details" id="adminAccountDetails"></div>
+          </div>
+
+          <div class="panel admin-account-history-panel">
+            <div class="panel-topline">
+              <span data-i18n="admin-account-history">Uploads and analyses</span>
+              <span id="adminSelectedHistoryCount">0 session</span>
+            </div>
+            <div class="history-list admin-account-history" id="adminAccountHistory"></div>
+          </div>
         </div>
       </section>
     </main>
@@ -320,6 +582,12 @@
             upload: "Upload",
             results: "Results",
             dashboard: "Dashboard",
+            profile: "Profile",
+            "mode-instagram": "Instagram portrait",
+            "mode-linkedin": "LinkedIn pro",
+            "mode-dating": "Dating photo",
+            "mode-artistic": "Artistic photo",
+            "mode-product": "Product photo",
             "hero-eyebrow": "Rate your photo's Instagram potential",
             "hero-title": "Is your photo Insta-worthy?",
             "hero-description": "Upload a photo and get a score from 0 to 10 on how \"instagrammable\" it is, with justifications and tips to improve your shots for better social media engagement.",
@@ -380,6 +648,9 @@
             "improvement-tips": "Improvement tips",
             "actionable-next-steps": "Actionable next steps",
             "apply-advice": "Apply advice",
+            "download-edited-photo": "Download improved photo",
+            "export-pdf": "Export PDF",
+            "open-chatbox": "Ask Nikki",
             "dashboard-eyebrow": "Optional dashboard",
             "dashboard-title": "Track progress over time",
             "dashboard-desc": "Every analysis is saved in local storage inside this browser, so users can track progress without creating an account.",
@@ -392,15 +663,81 @@
             "chart-placeholder": "Your chart appears after the first analysis.",
             "recent-sessions": "Recent sessions",
             "newest-first": "Newest first",
+            "all-sessions": "All",
+            "favorites": "Favorites",
+            "profile-eyebrow": "Account",
+            "profile-title": "Your profile",
+            "profile-desc": "Review your account details and update your password.",
+            "new-password": "New password",
+            "change-password": "Change password",
+            "session-detail-title": "Analysis details",
+            "session-detail-desc": "Review the full saved session with photo, score, advice, notes, and export actions.",
+            "save-note": "Save note",
+            "restore-session": "Open session",
+            "back-dashboard": "Back to dashboard",
+            "session-detail-advice": "Saved advice",
+            "chatbox-title": "Chatbox",
+            "chatbox-desc": "Ask Nikki what she thinks about the analyzed photo and how to improve it.",
+            "chat-placeholder": "Ask Nikki about this photo",
+            "send": "Send",
+            "back-results": "Back to results",
             "footer-text": "Potential Lab demo. Built with a presentation-focused analyzer and a calm, constructive interface.",
             "loading-title": "Analyzing your photo",
             "loading-text": "Analyzing photo for Instagram potential...",
             "no-image-selected": "No image selected",
+            "admin-login": "Admin",
+            "admin-login-title": "Admin Login",
+            "username": "Username",
+            "password": "Password",
+            "cancel": "Cancel",
+            "login": "Login",
+            "signup": "Sign up",
+            "account-title": "Account",
+            "identifier": "Identifier",
+            "first-name": "First name",
+            "last-name": "Last name",
+            "edit-button": "Edit button",
+            "button-name": "Button name",
+            "button-color": "Button color",
+            "button-visibility": "Visibility",
+            "button-visible": "Show button",
+            "save": "Save",
+            "admin-mode-active": "Admin mode active",
+            "reset-to-default": "Reset to default",
+            "logout": "Logout",
+            "button-location": "Move to",
+            "location-site-nav": "Header nav",
+            "location-header-controls": "Header controls",
+            "location-hero-actions": "Hero actions",
+            "location-upload-actions": "Upload actions",
+            "location-results-nav": "Results tabs",
+            "location-dashboard": "Dashboard",
+            "admin-accounts-tab": "Accounts",
+            "admin-accounts-title": "Created accounts",
+            "admin-accounts-desc": "Review locally saved accounts, their information, and their analyses.",
+            "admin-accounts-list": "Accounts",
+            "admin-account-info": "Information",
+            "admin-account-history": "Uploads and analyses",
+            "admin-total-accounts": "Total accounts",
+            "admin-total-analyses": "Total analyses",
+            "admin-active-accounts": "Recently active",
+            "admin-global-best": "Best score",
+            "search-account": "Search account",
+            "sort-created-desc": "Newest accounts",
+            "sort-login-desc": "Last login",
+            "sort-analyses-desc": "Most analyses",
+            "sort-best-desc": "Best score",
           },
           fr: {
             upload: "Téléverser",
             results: "Résultats",
             dashboard: "Tableau de bord",
+            profile: "Profil",
+            "mode-instagram": "Portrait Instagram",
+            "mode-linkedin": "LinkedIn pro",
+            "mode-dating": "Photo dating",
+            "mode-artistic": "Photo artistique",
+            "mode-product": "Photo produit",
             "hero-eyebrow": "Évaluez le potentiel Instagram de votre photo",
             "hero-title": "Votre photo est-elle digne d'Instagram ?",
             "hero-description": "Téléversez une photo et obtenez un score de 0 à 10 sur son potentiel \"instagrammable\", avec des justifications et des conseils pour améliorer vos clichés pour un meilleur engagement sur les réseaux sociaux.",
@@ -461,6 +798,9 @@
             "improvement-tips": "Conseils d'amélioration",
             "actionable-next-steps": "Prochaines étapes actionnables",
             "apply-advice": "Appliquer les conseils",
+            "download-edited-photo": "Télécharger la photo améliorée",
+            "export-pdf": "Exporter PDF",
+            "open-chatbox": "Demander à Nikki",
             "dashboard-eyebrow": "Tableau de bord optionnel",
             "dashboard-title": "Suivre les progrès au fil du temps",
             "dashboard-desc": "Chaque analyse est sauvegardée dans le stockage local de ce navigateur, permettant aux utilisateurs de suivre les progrès sans créer de compte.",
@@ -473,10 +813,70 @@
             "chart-placeholder": "Votre graphique apparaît après la première analyse.",
             "recent-sessions": "Sessions récentes",
             "newest-first": "Plus récent d'abord",
+            "all-sessions": "Tout",
+            "favorites": "Favoris",
+            "profile-eyebrow": "Compte",
+            "profile-title": "Votre profil",
+            "profile-desc": "Consultez les informations du compte et modifiez votre mot de passe.",
+            "new-password": "Nouveau mot de passe",
+            "change-password": "Changer le mot de passe",
+            "session-detail-title": "Détails de l'analyse",
+            "session-detail-desc": "Consultez la session sauvegardée avec photo, score, conseils, notes et actions d'export.",
+            "save-note": "Enregistrer la note",
+            "restore-session": "Ouvrir la session",
+            "back-dashboard": "Retour au tableau de bord",
+            "session-detail-advice": "Conseils sauvegardés",
+            "chatbox-title": "Chatbox",
+            "chatbox-desc": "Demandez à Nikki ce qu'elle pense de la photo analysée et comment l'améliorer.",
+            "chat-placeholder": "Posez une question à Nikki sur cette photo",
+            "send": "Envoyer",
+            "back-results": "Retour aux résultats",
             "footer-text": "Démo Potential Lab. Construit avec un analyseur axé sur la présentation et une interface calme et constructive.",
             "loading-title": "Analyse de votre photo",
             "loading-text": "Analyse de la photo pour le potentiel Instagram...",
             "no-image-selected": "Aucune image sélectionnée",
+            "admin-login": "Admin",
+            "admin-login-title": "Connexion Admin",
+            "username": "Nom d'utilisateur",
+            "password": "Mot de passe",
+            "cancel": "Annuler",
+            "login": "Connexion",
+            "signup": "Inscription",
+            "account-title": "Compte",
+            "identifier": "Identifiant",
+            "first-name": "Prénom",
+            "last-name": "Nom",
+            "edit-button": "Éditer le bouton",
+            "button-name": "Nom du bouton",
+            "button-color": "Couleur du bouton",
+            "button-visibility": "Visibilité",
+            "button-visible": "Afficher le bouton",
+            "save": "Enregistrer",
+            "admin-mode-active": "Mode admin actif",
+            "reset-to-default": "Réinitialiser par défaut",
+            "logout": "Déconnexion",
+            "button-location": "Déplacer vers",
+            "location-site-nav": "Navigation en-tête",
+            "location-header-controls": "Contrôles en-tête",
+            "location-hero-actions": "Actions hero",
+            "location-upload-actions": "Actions de téléversement",
+            "location-results-nav": "Onglets résultats",
+            "location-dashboard": "Tableau de bord",
+            "admin-accounts-tab": "Comptes",
+            "admin-accounts-title": "Comptes créés",
+            "admin-accounts-desc": "Consulte les comptes enregistrés localement, leurs informations et leurs analyses.",
+            "admin-accounts-list": "Comptes",
+            "admin-account-info": "Informations",
+            "admin-account-history": "Uploads et analyses",
+            "admin-total-accounts": "Comptes totaux",
+            "admin-total-analyses": "Analyses totales",
+            "admin-active-accounts": "Actifs récemment",
+            "admin-global-best": "Meilleur score",
+            "search-account": "Rechercher un compte",
+            "sort-created-desc": "Comptes récents",
+            "sort-login-desc": "Dernière connexion",
+            "sort-analyses-desc": "Plus d'analyses",
+            "sort-best-desc": "Meilleur score",
           }
         };
 
@@ -487,6 +887,12 @@
               el.textContent = translations[lang][key];
             }
           });
+          document.querySelectorAll('[data-i18n-placeholder]').forEach(el => {
+            const key = el.getAttribute('data-i18n-placeholder');
+            if (translations[lang] && translations[lang][key]) {
+              el.setAttribute('placeholder', translations[lang][key]);
+            }
+          });
           // Update button text
           const langText = document.getElementById('langText');
           langText.textContent = lang.toUpperCase();
@@ -494,6 +900,21 @@
           // Re-render results if any
           if (window.reRenderResults) {
             window.reRenderResults();
+          }
+          if (window.renderDashboard) {
+            window.renderDashboard();
+          }
+          if (window.applyButtonAdminCustomizations) {
+            window.applyButtonAdminCustomizations();
+          }
+          if (window.updateProfileButton) {
+            window.updateProfileButton();
+          }
+          if (window.switchAuthMode && !document.getElementById('authModal').classList.contains('hidden')) {
+            window.switchAuthMode(document.getElementById('authSignupTab').classList.contains('active') ? 'signup' : 'login');
+          }
+          if (window.renderAdminAccountsPanel) {
+            window.renderAdminAccountsPanel();
           }
         }
 
